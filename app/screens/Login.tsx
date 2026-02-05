@@ -1,6 +1,15 @@
 import { useState } from "react"
 import { TouchableOpacity, FlatList, View, Image } from "react-native"
+import Animated, {
+  withSequence,
+  withTiming,
+  withRepeat,
+  useSharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated"
+import Toast from "react-native-toast-message"
 
+import { Icon } from "@/components/Icon"
 import { Screen } from "@/components/Screen"
 import { Text } from "@/components/Text"
 
@@ -9,25 +18,63 @@ export const Login = () => {
 
   const slapLogo = require("@assets/images/slap-logo.png")
 
+  const correctPin = [1, 2, 3, 4]
   const pinLength = 4
 
   const diaPad = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "del"]
+
+  const showSuccessToast = () => {
+    Toast.show({
+      type: "success",
+      text1: "Logged in",
+      text2: "You have successfully logged in!",
+      position: "bottom",
+    })
+  }
+
+  const showFailToast = () => {
+    Toast.show({
+      type: "error",
+      text1: "Failed to log in",
+      text2: "Pin is incorrect.",
+      position: "bottom",
+    })
+  }
+
+  const offsetX = useSharedValue(0)
+
+  const triggerShake = () => {
+    offsetX.value = withSequence(
+      withRepeat(withTiming(8, { duration: 60 }), 6, true),
+      withTiming(0, { duration: 60 }),
+    )
+  }
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          translateX: offsetX.value,
+        },
+      ],
+    }
+  })
 
   function DiaPad({ onPress }: { onPress: (item: (typeof diaPad)[number]) => void }) {
     return (
       <FlatList
         data={diaPad}
         numColumns={3}
-        contentContainerClassName="gap-2 border"
+        contentContainerClassName="gap-2"
         renderItem={({ item }) => {
           return (
             <TouchableOpacity
               data-selected={typeof item === "number"}
               disabled={item === ""}
-              className="w-20 h-20 m-2 data-[selected=true]:border rounded-full items-center justify-center"
+              className="w-20 h-20 m-2 data-[selected=true]:border border-gray-400 rounded-full items-center justify-center"
               onPress={() => onPress(item)}
             >
-              <Text className="font-extrabold">{item}</Text>
+              {item === "del" ? <Icon icon="caretLeft" color="grey" /> : <Text>{item}</Text>}
             </TouchableOpacity>
           )
         }}
@@ -37,40 +84,61 @@ export const Login = () => {
 
   return (
     <Screen safeAreaEdges={["top", "bottom"]}>
-      <View className="border border-amber-400 h-full">
-        <View className="items-center m-4">
+      <View className="h-full">
+        <View className="items-center my-8">
           <Image source={slapLogo} className="h-12 w-36" />
         </View>
-        <View className="m-8">
+        <View className="my-8">
           <View className="items-center">
             <Text className="text-bold">Enter PIN</Text>
           </View>
-          <View className="flex-row gap-4 justify-center h-10 items-center">
+          <Animated.View
+            style={animatedStyle}
+            className="flex-row gap-4 justify-center h-10 items-center"
+          >
             {[...Array(pinLength).keys()].map((i) => {
               const isSelected = i < pin.length
               return (
                 <View
                   key={i}
                   data-selected={isSelected}
-                  className="w-4 h-4 rounded-full data-[selected=true]:bg-amber-400 border"
+                  className="w-5 h-5 rounded-full data-[selected=true]:bg-[#12B981] border border-y-gray-500"
                 ></View>
               )
             })}
-          </View>
+          </Animated.View>
         </View>
-        <View className="w-full border border-amber-900 self-center items-center">
+        <View className="w-full self-center items-center">
           <DiaPad
             onPress={(item) => {
               if (item === "del") {
                 setPin((prevPin) => prevPin.slice(0, prevPin.length - 1))
               } else if (typeof item === "number") {
-                if (pin.length === pinLength) return
-                setPin((prevPin) => [...prevPin, item])
+                setPin((prev) => {
+                  if (prev.length >= pinLength) return prev
+
+                  const next = [...prev, item]
+
+                  if (next.length === pinLength) {
+                    const isCorrect = next.every((digit, i) => digit === correctPin[i])
+
+                    if (isCorrect) {
+                      showSuccessToast()
+                    } else {
+                      triggerShake()
+                      showFailToast()
+                    }
+
+                    return isCorrect ? next : []
+                  }
+                  return next
+                })
               }
             }}
           />
         </View>
       </View>
+      <Toast />
     </Screen>
   )
 }
