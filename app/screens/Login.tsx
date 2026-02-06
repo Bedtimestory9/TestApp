@@ -21,7 +21,7 @@ export const Login = () => {
   const correctPin = [1, 2, 3, 4]
   const pinLength = 4
 
-  const diaPad = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "del"]
+  const dialPad = [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "del"]
 
   const showSuccessToast = () => {
     Toast.show({
@@ -60,10 +60,10 @@ export const Login = () => {
     }
   })
 
-  function DiaPad({ onPress }: { onPress: (item: (typeof diaPad)[number]) => void }) {
+  function DialPad({ onPress }: { onPress: (item: (typeof dialPad)[number]) => void }) {
     return (
       <FlatList
-        data={diaPad}
+        data={dialPad}
         numColumns={3}
         contentContainerClassName="gap-2"
         renderItem={({ item }) => {
@@ -71,10 +71,16 @@ export const Login = () => {
             <TouchableOpacity
               data-selected={typeof item === "number"}
               disabled={item === ""}
-              className="w-20 h-20 m-2 data-[selected=true]:border border-gray-400 rounded-full items-center justify-center"
+              className="w-20 aspect-square m-2 data-[selected=true]:border border-[#CFC8C2] rounded-full items-center justify-center"
               onPress={() => onPress(item)}
             >
-              {item === "del" ? <Icon icon="caretLeft" color="grey" /> : <Text>{item}</Text>}
+              {item === "del" ? (
+                <Icon icon="caretLeft" />
+              ) : (
+                <Text preset="bold" size="lg">
+                  {item}
+                </Text>
+              )}
             </TouchableOpacity>
           )
         }}
@@ -89,8 +95,10 @@ export const Login = () => {
           <Image source={slapLogo} className="h-12 w-36" />
         </View>
         <View className="my-8">
-          <View className="items-center">
-            <Text className="text-bold">Enter PIN</Text>
+          <View className="items-center mb-4">
+            <Text preset="bold" size="lg">
+              Enter PIN
+            </Text>
           </View>
           <Animated.View
             style={animatedStyle}
@@ -102,14 +110,14 @@ export const Login = () => {
                 <View
                   key={i}
                   data-selected={isSelected}
-                  className="w-5 h-5 rounded-full data-[selected=true]:bg-[#12B981] border border-y-gray-500"
+                  className="w-5 h-5 rounded-full data-[selected=true]:bg-[#12B981] border-2 border-[#BDB6B0]"
                 ></View>
               )
             })}
           </Animated.View>
         </View>
         <View className="w-full self-center items-center">
-          <DiaPad
+          <DialPad
             onPress={(item) => {
               if (item === "del") {
                 setPin((prevPin) => prevPin.slice(0, prevPin.length - 1))
