@@ -70,6 +70,7 @@ export const Login = () => {
           return (
             <TouchableOpacity
               data-selected={typeof item === "number"}
+              testID={`dial-${item}`}
               disabled={item === ""}
               className="w-20 aspect-square m-2 data-[selected=true]:border border-[#CFC8C2] rounded-full items-center justify-center"
               onPress={() => onPress(item)}
@@ -109,6 +110,7 @@ export const Login = () => {
               return (
                 <View
                   key={i}
+                  testID={`pin-dot-${i}`}
                   data-selected={isSelected}
                   className="w-5 h-5 rounded-full data-[selected=true]:bg-[#12B981] border-2 border-[#BDB6B0]"
                 ></View>
@@ -135,9 +137,11 @@ export const Login = () => {
                     } else {
                       triggerShake()
                       showFailToast()
-                    }
 
-                    return isCorrect ? next : []
+                      setTimeout(() => {
+                        setPin([])
+                      }, 400)
+                    }
                   }
                   return next
                 })
